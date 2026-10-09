@@ -2941,6 +2941,20 @@ bool CombinerHelper::matchSelectSameVal(MachineInstr &MI) const {
                        MRI);
 }
 
+void CombinerHelper::applySelectSameVal(MachineInstr &MI) const {
+  // matchEqualDefs ignores MI flags. The true value also replaces the false
+  // value, so it may only keep the flags (e.g. nsw) that both defs have.
+  MachineInstr *TrueDef = getDefIgnoringCopies(MI.getOperand(2).getReg(), MRI);
+  MachineInstr *FalseDef = getDefIgnoringCopies(MI.getOperand(3).getReg(), MRI);
+  unsigned Flags = TrueDef->getFlags() & FalseDef->getFlags();
+  if (Flags != TrueDef->getFlags()) {
+    Observer.changingInstr(*TrueDef);
+    TrueDef->setFlags(Flags);
+    Observer.changedInstr(*TrueDef);
+  }
+  replaceSingleDefInstWithOperand(MI, 2);
+}
+
 bool CombinerHelper::matchOperandIsKnownToBeAPowerOfTwo(
     const MachineOperand &MO, bool OrNegative, bool OrZero) const {
   return isKnownToBeAPowerOfTwo(MO.getReg(), MRI, VT, OrNegative, OrZero);

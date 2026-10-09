@@ -635,7 +635,7 @@ def select_same_val_equiv: GICombineRule<
   (defs root:$root),
   (match (G_SELECT $dst, $cond, $tval, $fval):$root,
     [{ return Helper.matchSelectSameVal(*${root}); }]),
-  (apply (GIReplaceReg $dst, $tval))
+  (apply [{ Helper.applySelectSameVal(*${root}); }])
 >;
 def select_same_val : GICombineGroup<[select_same_val_trivial,
                                       select_same_val_equiv]>;

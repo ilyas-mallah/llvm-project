@@ -523,7 +523,7 @@ public:
   LLVM_ABI void applyFunnelShiftConstantModulo(MachineInstr &MI) const;
 
   /// Return true if \p MOP1 and \p MOP2 are register operands are defined by
-  /// equivalent instructions.
+  /// equivalent instructions. MI flags such as nsw are not compared.
   LLVM_ABI bool matchEqualDefs(const MachineOperand &MOP1,
                                const MachineOperand &MOP2) const;
 
@@ -542,6 +542,7 @@ public:
 
   /// Optimize (cond ? x : x) -> x
   LLVM_ABI bool matchSelectSameVal(MachineInstr &MI) const;
+  LLVM_ABI void applySelectSameVal(MachineInstr &MI) const;
 
   /// Check if operand \p MO is known to be a power of 2. When \p OrNegative
   /// is true, also match operands whose negation is a power of 2 (i.e. whose
