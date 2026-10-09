@@ -8,6 +8,8 @@
   define void @self_not_equivalent_overwrite_w0_implicit() { ret void }
   define void @self_not_equivalent_different_copies() { ret void }
   define void @self_with_assert_zext() { ret void }
+  define void @self_different_flags() { ret void }
+  define void @self_common_flags() { ret void }
 ...
 ---
 name:            self
@@ -154,6 +156,55 @@ body:             |
     %cond_wide:gpr(i32) = COPY $w1
     %cond:gpr(i1) = G_TRUNC %cond_wide(i32)
     %select:_(i32) = G_SELECT %cond(i1), %a_assert_zext, %b
+    $w0 = COPY %select(i32)
+    RET_ReallyLR implicit $w0
+...
+---
+name:            self_different_flags
+body:             |
+  bb.0:
+    liveins: $w0, $w1, $w2
+    ; %b can be poison where %a is not, so %b only replaces the G_SELECT
+    ; after dropping its nsw flag.
+    ; CHECK-LABEL: name: self_different_flags
+    ; CHECK: liveins: $w0, $w1, $w2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %x:_(i32) = COPY $w0
+    ; CHECK-NEXT: %y:_(i32) = COPY $w1
+    ; CHECK-NEXT: %b:_(i32) = nsw G_SUB %y, %x
+    ; CHECK-NEXT: $w0 = COPY %b(i32)
+    ; CHECK-NEXT: RET_ReallyLR implicit $w0
+    %x:_(i32) = COPY $w0
+    %y:_(i32) = COPY $w1
+    %a:_(i32) = G_SUB %y, %x
+    %b:_(i32) = nsw G_SUB %y, %x
+    %cond_wide:gpr(i32) = COPY $w2
+    %cond:gpr(i1) = G_TRUNC %cond_wide(i32)
+    %select:_(i32) = G_SELECT %cond(i1), %b, %a
+    $w0 = COPY %select(i32)
+    RET_ReallyLR implicit $w0
+...
+---
+name:            self_common_flags
+body:             |
+  bb.0:
+    liveins: $w0, $w1, $w2
+    ; Only the flags that both arms have are kept.
+    ; CHECK-LABEL: name: self_common_flags
+    ; CHECK: liveins: $w0, $w1, $w2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %x:_(i32) = COPY $w0
+    ; CHECK-NEXT: %y:_(i32) = COPY $w1
+    ; CHECK-NEXT: %a:_(i32) = nuw nsw G_SUB %y, %x
+    ; CHECK-NEXT: $w0 = COPY %a(i32)
+    ; CHECK-NEXT: RET_ReallyLR implicit $w0
+    %x:_(i32) = COPY $w0
+    %y:_(i32) = COPY $w1
+    %a:_(i32) = nuw nsw G_SUB %y, %x
+    %b:_(i32) = nsw G_SUB %y, %x
+    %cond_wide:gpr(i32) = COPY $w2
+    %cond:gpr(i1) = G_TRUNC %cond_wide(i32)
+    %select:_(i32) = G_SELECT %cond(i1), %a, %b
     $w0 = COPY %select(i32)
     RET_ReallyLR implicit $w0
 ...
