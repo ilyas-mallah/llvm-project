@@ -4043,8 +4043,9 @@ LValue CodeGenFunction::EmitPredefinedLValue(const PredefinedExpr *E) {
 ///
 /// followed by an array of i8 containing the type name with extra information
 /// for BitInt. TypeKind is TK_Integer(0) for an integer, TK_Float(1) for a
-/// floating point value, TK_BitInt(2) for BitInt and TK_Unknown(0xFFFF) for
-/// anything else.
+/// float, double or long double value, TK_BitInt(2) for BitInt and
+/// TK_Unknown(0xFFFF) for anything else, including other floating-point
+/// formats.
 llvm::Constant *CodeGenFunction::EmitCheckTypeDescriptor(QualType T) {
   // Only emit each type's descriptor once.
   if (llvm::Constant *C = CGM.getTypeDescriptorFromMap(T))
@@ -4082,9 +4083,17 @@ llvm::Constant *CodeGenFunction::EmitCheckTypeDescriptor(QualType T) {
       TypeKind = TK_BitInt;
       IsBitInt = true;
     }
-  } else if (UnderlyingT->isFloatingType()) {
-    TypeKind = TK_Float;
-    TypeInfo = getContext().getTypeSize(UnderlyingT);
+  } else if (UnderlyingT->isRealFloatingType()) {
+    // The runtime can only decode the float, double and long double formats.
+    // Other formats share a bit width with one of them, so leave them unknown.
+    const ASTContext &Ctx = getContext();
+    const llvm::fltSemantics &Sem = Ctx.getFloatTypeSemantics(UnderlyingT);
+    if (&Sem == &Ctx.getFloatTypeSemantics(Ctx.FloatTy) ||
+        &Sem == &Ctx.getFloatTypeSemantics(Ctx.DoubleTy) ||
+        &Sem == &Ctx.getFloatTypeSemantics(Ctx.LongDoubleTy)) {
+      TypeKind = TK_Float;
+      TypeInfo = Ctx.getTypeSize(UnderlyingT);
+    }
   }
 
   // Format the type name as if for a diagnostic, including quotes and
