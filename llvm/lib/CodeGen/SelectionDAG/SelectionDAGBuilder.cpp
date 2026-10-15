@@ -12255,6 +12255,22 @@ static void tryToElideArgumentCopy(
   if (!FINode)
     return;
 
+  // Every part has to come from the same fixed object, or the object doesn't
+  // hold the whole argument.
+  for (SDValue Part : ArgVals.drop_front()) {
+    auto *PartLoad = dyn_cast<LoadSDNode>(Part);
+    SDNode *Base = PartLoad ? PartLoad->getBasePtr().getNode() : nullptr;
+    if (Base && Base->getOpcode() == ISD::ADD &&
+        isa<ConstantSDNode>(Base->getOperand(1)))
+      Base = Base->getOperand(0).getNode();
+    auto *PartFI = dyn_cast_or_null<FrameIndexSDNode>(Base);
+    if (!PartFI || PartFI->getIndex() != FINode->getIndex()) {
+      LLVM_DEBUG(dbgs() << "  argument copy elision failed: argument parts "
+                           "are in different stack objects\n");
+      return;
+    }
+  }
+
   // Check that the fixed stack object is the right size and alignment.
   // Look at the alignment that the user wrote on the alloca instead of looking
   // at the stack object.

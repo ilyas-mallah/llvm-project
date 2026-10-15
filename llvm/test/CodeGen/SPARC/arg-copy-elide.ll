@@ -11,12 +11,16 @@ define void @pair_i16(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; CHECK-LABEL: pair_i16:
 ; CHECK:         .cfi_startproc
 ; CHECK-NEXT:  ! %bb.0:
-; CHECK-NEXT:    save %sp, -176, %sp
+; CHECK-NEXT:    save %sp, -192, %sp
 ; CHECK-NEXT:    .cfi_def_cfa_register %fp
 ; CHECK-NEXT:    .cfi_window_save
 ; CHECK-NEXT:    .cfi_register %o7, %i7
+; CHECK-NEXT:    ld [%fp+2251], %i0
+; CHECK-NEXT:    ld [%fp+2243], %i1
+; CHECK-NEXT:    sth %i0, [%fp+2045]
+; CHECK-NEXT:    sth %i1, [%fp+2043]
 ; CHECK-NEXT:    call use
-; CHECK-NEXT:    add %fp, 2243, %o0
+; CHECK-NEXT:    add %fp, 2043, %o0
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:    restore
   %p = alloca { i16, i16 }, align 2
@@ -29,12 +33,20 @@ define void @array_i8(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; CHECK-LABEL: array_i8:
 ; CHECK:         .cfi_startproc
 ; CHECK-NEXT:  ! %bb.0:
-; CHECK-NEXT:    save %sp, -176, %sp
+; CHECK-NEXT:    save %sp, -192, %sp
 ; CHECK-NEXT:    .cfi_def_cfa_register %fp
 ; CHECK-NEXT:    .cfi_window_save
 ; CHECK-NEXT:    .cfi_register %o7, %i7
+; CHECK-NEXT:    ld [%fp+2267], %i0
+; CHECK-NEXT:    ld [%fp+2259], %i1
+; CHECK-NEXT:    ld [%fp+2251], %i2
+; CHECK-NEXT:    ld [%fp+2243], %i3
+; CHECK-NEXT:    stb %i0, [%fp+2046]
+; CHECK-NEXT:    stb %i1, [%fp+2045]
+; CHECK-NEXT:    stb %i2, [%fp+2044]
+; CHECK-NEXT:    stb %i3, [%fp+2043]
 ; CHECK-NEXT:    call use
-; CHECK-NEXT:    add %fp, 2243, %o0
+; CHECK-NEXT:    add %fp, 2043, %o0
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:    restore
   %p = alloca [4 x i8], align 1

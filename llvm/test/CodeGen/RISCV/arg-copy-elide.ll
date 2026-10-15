@@ -14,7 +14,11 @@ define void @pair_i32(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    sd ra, 8(sp) # 8-byte Folded Spill
 ; CHECK-NEXT:    .cfi_offset ra, -8
-; CHECK-NEXT:    addi a0, sp, 16
+; CHECK-NEXT:    ld a0, 16(sp)
+; CHECK-NEXT:    ld a1, 24(sp)
+; CHECK-NEXT:    sw a0, 0(sp)
+; CHECK-NEXT:    sw a1, 4(sp)
+; CHECK-NEXT:    mv a0, sp
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    ld ra, 8(sp) # 8-byte Folded Reload
 ; CHECK-NEXT:    .cfi_restore ra

@@ -12,14 +12,18 @@ define void @pair_i16(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; BE-LABEL: pair_i16:
 ; BE:       # %bb.0:
 ; BE-NEXT:    mflr 0
-; BE-NEXT:    stdu 1, -112(1)
-; BE-NEXT:    std 0, 128(1)
-; BE-NEXT:    .cfi_def_cfa_offset 112
+; BE-NEXT:    stdu 1, -128(1)
+; BE-NEXT:    std 0, 144(1)
+; BE-NEXT:    .cfi_def_cfa_offset 128
 ; BE-NEXT:    .cfi_offset lr, 16
-; BE-NEXT:    addi 3, 1, 228
+; BE-NEXT:    lwz 3, 244(1)
+; BE-NEXT:    lwz 4, 252(1)
+; BE-NEXT:    sth 3, 124(1)
+; BE-NEXT:    addi 3, 1, 124
+; BE-NEXT:    sth 4, 126(1)
 ; BE-NEXT:    bl use
 ; BE-NEXT:    nop
-; BE-NEXT:    addi 1, 1, 112
+; BE-NEXT:    addi 1, 1, 128
 ; BE-NEXT:    ld 0, 16(1)
 ; BE-NEXT:    mtlr 0
 ; BE-NEXT:    blr
@@ -27,14 +31,18 @@ define void @pair_i16(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; LE-LABEL: pair_i16:
 ; LE:       # %bb.0:
 ; LE-NEXT:    mflr 0
-; LE-NEXT:    stdu 1, -32(1)
-; LE-NEXT:    std 0, 48(1)
-; LE-NEXT:    .cfi_def_cfa_offset 32
+; LE-NEXT:    stdu 1, -48(1)
+; LE-NEXT:    std 0, 64(1)
+; LE-NEXT:    .cfi_def_cfa_offset 48
 ; LE-NEXT:    .cfi_offset lr, 16
-; LE-NEXT:    addi 3, 1, 128
+; LE-NEXT:    lwz 3, 144(1)
+; LE-NEXT:    lwz 4, 152(1)
+; LE-NEXT:    sth 3, 44(1)
+; LE-NEXT:    addi 3, 1, 44
+; LE-NEXT:    sth 4, 46(1)
 ; LE-NEXT:    bl use
 ; LE-NEXT:    nop
-; LE-NEXT:    addi 1, 1, 32
+; LE-NEXT:    addi 1, 1, 48
 ; LE-NEXT:    ld 0, 16(1)
 ; LE-NEXT:    mtlr 0
 ; LE-NEXT:    blr
@@ -48,14 +56,22 @@ define void @array_i8(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; BE-LABEL: array_i8:
 ; BE:       # %bb.0:
 ; BE-NEXT:    mflr 0
-; BE-NEXT:    stdu 1, -112(1)
-; BE-NEXT:    std 0, 128(1)
-; BE-NEXT:    .cfi_def_cfa_offset 112
+; BE-NEXT:    stdu 1, -128(1)
+; BE-NEXT:    std 0, 144(1)
+; BE-NEXT:    .cfi_def_cfa_offset 128
 ; BE-NEXT:    .cfi_offset lr, 16
-; BE-NEXT:    addi 3, 1, 228
+; BE-NEXT:    lwz 3, 244(1)
+; BE-NEXT:    lwz 4, 252(1)
+; BE-NEXT:    lwz 5, 260(1)
+; BE-NEXT:    lwz 6, 268(1)
+; BE-NEXT:    stb 3, 124(1)
+; BE-NEXT:    addi 3, 1, 124
+; BE-NEXT:    stb 6, 127(1)
+; BE-NEXT:    stb 5, 126(1)
+; BE-NEXT:    stb 4, 125(1)
 ; BE-NEXT:    bl use
 ; BE-NEXT:    nop
-; BE-NEXT:    addi 1, 1, 112
+; BE-NEXT:    addi 1, 1, 128
 ; BE-NEXT:    ld 0, 16(1)
 ; BE-NEXT:    mtlr 0
 ; BE-NEXT:    blr
@@ -63,14 +79,22 @@ define void @array_i8(i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 
 ; LE-LABEL: array_i8:
 ; LE:       # %bb.0:
 ; LE-NEXT:    mflr 0
-; LE-NEXT:    stdu 1, -32(1)
-; LE-NEXT:    std 0, 48(1)
-; LE-NEXT:    .cfi_def_cfa_offset 32
+; LE-NEXT:    stdu 1, -48(1)
+; LE-NEXT:    std 0, 64(1)
+; LE-NEXT:    .cfi_def_cfa_offset 48
 ; LE-NEXT:    .cfi_offset lr, 16
-; LE-NEXT:    addi 3, 1, 128
+; LE-NEXT:    lwz 4, 160(1)
+; LE-NEXT:    lwz 3, 144(1)
+; LE-NEXT:    stb 4, 46(1)
+; LE-NEXT:    lwz 5, 168(1)
+; LE-NEXT:    lwz 4, 152(1)
+; LE-NEXT:    stb 3, 44(1)
+; LE-NEXT:    addi 3, 1, 44
+; LE-NEXT:    stb 5, 47(1)
+; LE-NEXT:    stb 4, 45(1)
 ; LE-NEXT:    bl use
 ; LE-NEXT:    nop
-; LE-NEXT:    addi 1, 1, 32
+; LE-NEXT:    addi 1, 1, 48
 ; LE-NEXT:    ld 0, 16(1)
 ; LE-NEXT:    mtlr 0
 ; LE-NEXT:    blr
