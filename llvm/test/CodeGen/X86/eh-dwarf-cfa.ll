@@ -13,31 +13,13 @@ declare void @use(ptr)
 define ptr @no_frame() {
 ; WIN64-LABEL: no_frame:
 ; WIN64:       # %bb.0:
-; WIN64-NEXT:    pushq %rbp
-; WIN64-NEXT:    .seh_pushreg %rbp
-; WIN64-NEXT:    movq %rsp, %rbp
-; WIN64-NEXT:    .seh_setframe %rbp, 0
-; WIN64-NEXT:    .seh_endprologue
-; WIN64-NEXT:    leaq 16(%rbp), %rax
-; WIN64-NEXT:    .seh_startepilogue
-; WIN64-NEXT:    popq %rbp
-; WIN64-NEXT:    .seh_endepilogue
+; WIN64-NEXT:    leaq 8(%rsp), %rax
 ; WIN64-NEXT:    retq
-; WIN64-NEXT:    .seh_endproc
 ;
 ; WIN64-O0-LABEL: no_frame:
 ; WIN64-O0:       # %bb.0:
-; WIN64-O0-NEXT:    pushq %rbp
-; WIN64-O0-NEXT:    .seh_pushreg %rbp
-; WIN64-O0-NEXT:    movq %rsp, %rbp
-; WIN64-O0-NEXT:    .seh_setframe %rbp, 0
-; WIN64-O0-NEXT:    .seh_endprologue
-; WIN64-O0-NEXT:    leaq 16(%rbp), %rax
-; WIN64-O0-NEXT:    .seh_startepilogue
-; WIN64-O0-NEXT:    popq %rbp
-; WIN64-O0-NEXT:    .seh_endepilogue
+; WIN64-O0-NEXT:    leaq 8(%rsp), %rax
 ; WIN64-O0-NEXT:    retq
-; WIN64-O0-NEXT:    .seh_endproc
 ;
 ; LINUX-LABEL: no_frame:
 ; LINUX:       # %bb.0:
@@ -65,38 +47,28 @@ define ptr @no_frame() {
 define void @with_call() {
 ; WIN64-LABEL: with_call:
 ; WIN64:       # %bb.0:
-; WIN64-NEXT:    pushq %rbp
-; WIN64-NEXT:    .seh_pushreg %rbp
-; WIN64-NEXT:    subq $32, %rsp
-; WIN64-NEXT:    .seh_stackalloc 32
-; WIN64-NEXT:    leaq 32(%rsp), %rbp
-; WIN64-NEXT:    .seh_setframe %rbp, 32
+; WIN64-NEXT:    subq $40, %rsp
+; WIN64-NEXT:    .seh_stackalloc 40
 ; WIN64-NEXT:    .seh_endprologue
-; WIN64-NEXT:    leaq -16(%rbp), %rcx
+; WIN64-NEXT:    leaq 48(%rsp), %rcx
 ; WIN64-NEXT:    callq use
 ; WIN64-NEXT:    nop
 ; WIN64-NEXT:    .seh_startepilogue
-; WIN64-NEXT:    addq $32, %rsp
-; WIN64-NEXT:    popq %rbp
+; WIN64-NEXT:    addq $40, %rsp
 ; WIN64-NEXT:    .seh_endepilogue
 ; WIN64-NEXT:    retq
 ; WIN64-NEXT:    .seh_endproc
 ;
 ; WIN64-O0-LABEL: with_call:
 ; WIN64-O0:       # %bb.0:
-; WIN64-O0-NEXT:    pushq %rbp
-; WIN64-O0-NEXT:    .seh_pushreg %rbp
-; WIN64-O0-NEXT:    subq $32, %rsp
-; WIN64-O0-NEXT:    .seh_stackalloc 32
-; WIN64-O0-NEXT:    leaq 32(%rsp), %rbp
-; WIN64-O0-NEXT:    .seh_setframe %rbp, 32
+; WIN64-O0-NEXT:    subq $40, %rsp
+; WIN64-O0-NEXT:    .seh_stackalloc 40
 ; WIN64-O0-NEXT:    .seh_endprologue
-; WIN64-O0-NEXT:    leaq -16(%rbp), %rcx
+; WIN64-O0-NEXT:    leaq 48(%rsp), %rcx
 ; WIN64-O0-NEXT:    callq use
 ; WIN64-O0-NEXT:    nop
 ; WIN64-O0-NEXT:    .seh_startepilogue
-; WIN64-O0-NEXT:    addq $32, %rsp
-; WIN64-O0-NEXT:    popq %rbp
+; WIN64-O0-NEXT:    addq $40, %rsp
 ; WIN64-O0-NEXT:    .seh_endepilogue
 ; WIN64-O0-NEXT:    retq
 ; WIN64-O0-NEXT:    .seh_endproc
@@ -133,38 +105,28 @@ define void @with_call() {
 define void @with_offset() {
 ; WIN64-LABEL: with_offset:
 ; WIN64:       # %bb.0:
-; WIN64-NEXT:    pushq %rbp
-; WIN64-NEXT:    .seh_pushreg %rbp
-; WIN64-NEXT:    subq $32, %rsp
-; WIN64-NEXT:    .seh_stackalloc 32
-; WIN64-NEXT:    leaq 32(%rsp), %rbp
-; WIN64-NEXT:    .seh_setframe %rbp, 32
+; WIN64-NEXT:    subq $40, %rsp
+; WIN64-NEXT:    .seh_stackalloc 40
 ; WIN64-NEXT:    .seh_endprologue
-; WIN64-NEXT:    leaq -8(%rbp), %rcx
+; WIN64-NEXT:    leaq 56(%rsp), %rcx
 ; WIN64-NEXT:    callq use
 ; WIN64-NEXT:    nop
 ; WIN64-NEXT:    .seh_startepilogue
-; WIN64-NEXT:    addq $32, %rsp
-; WIN64-NEXT:    popq %rbp
+; WIN64-NEXT:    addq $40, %rsp
 ; WIN64-NEXT:    .seh_endepilogue
 ; WIN64-NEXT:    retq
 ; WIN64-NEXT:    .seh_endproc
 ;
 ; WIN64-O0-LABEL: with_offset:
 ; WIN64-O0:       # %bb.0:
-; WIN64-O0-NEXT:    pushq %rbp
-; WIN64-O0-NEXT:    .seh_pushreg %rbp
-; WIN64-O0-NEXT:    subq $32, %rsp
-; WIN64-O0-NEXT:    .seh_stackalloc 32
-; WIN64-O0-NEXT:    leaq 32(%rsp), %rbp
-; WIN64-O0-NEXT:    .seh_setframe %rbp, 32
+; WIN64-O0-NEXT:    subq $40, %rsp
+; WIN64-O0-NEXT:    .seh_stackalloc 40
 ; WIN64-O0-NEXT:    .seh_endprologue
-; WIN64-O0-NEXT:    leaq -8(%rbp), %rcx
+; WIN64-O0-NEXT:    leaq 56(%rsp), %rcx
 ; WIN64-O0-NEXT:    callq use
 ; WIN64-O0-NEXT:    nop
 ; WIN64-O0-NEXT:    .seh_startepilogue
-; WIN64-O0-NEXT:    addq $32, %rsp
-; WIN64-O0-NEXT:    popq %rbp
+; WIN64-O0-NEXT:    addq $40, %rsp
 ; WIN64-O0-NEXT:    .seh_endepilogue
 ; WIN64-O0-NEXT:    retq
 ; WIN64-O0-NEXT:    .seh_endproc
@@ -201,40 +163,30 @@ define void @with_offset() {
 define void @big_frame(i64 %n) {
 ; WIN64-LABEL: big_frame:
 ; WIN64:       # %bb.0:
-; WIN64-NEXT:    pushq %rbp
-; WIN64-NEXT:    .seh_pushreg %rbp
-; WIN64-NEXT:    subq $240, %rsp
-; WIN64-NEXT:    .seh_stackalloc 240
-; WIN64-NEXT:    leaq 128(%rsp), %rbp
-; WIN64-NEXT:    .seh_setframe %rbp, 128
+; WIN64-NEXT:    subq $232, %rsp
+; WIN64-NEXT:    .seh_stackalloc 232
 ; WIN64-NEXT:    .seh_endprologue
-; WIN64-NEXT:    movb $1, -88(%rbp,%rcx)
-; WIN64-NEXT:    leaq -112(%rbp), %rcx
+; WIN64-NEXT:    movb $1, 32(%rsp,%rcx)
+; WIN64-NEXT:    leaq 240(%rsp), %rcx
 ; WIN64-NEXT:    callq use
 ; WIN64-NEXT:    nop
 ; WIN64-NEXT:    .seh_startepilogue
-; WIN64-NEXT:    addq $240, %rsp
-; WIN64-NEXT:    popq %rbp
+; WIN64-NEXT:    addq $232, %rsp
 ; WIN64-NEXT:    .seh_endepilogue
 ; WIN64-NEXT:    retq
 ; WIN64-NEXT:    .seh_endproc
 ;
 ; WIN64-O0-LABEL: big_frame:
 ; WIN64-O0:       # %bb.0:
-; WIN64-O0-NEXT:    pushq %rbp
-; WIN64-O0-NEXT:    .seh_pushreg %rbp
-; WIN64-O0-NEXT:    subq $240, %rsp
-; WIN64-O0-NEXT:    .seh_stackalloc 240
-; WIN64-O0-NEXT:    leaq 128(%rsp), %rbp
-; WIN64-O0-NEXT:    .seh_setframe %rbp, 128
+; WIN64-O0-NEXT:    subq $232, %rsp
+; WIN64-O0-NEXT:    .seh_stackalloc 232
 ; WIN64-O0-NEXT:    .seh_endprologue
-; WIN64-O0-NEXT:    movb $1, -88(%rbp,%rcx)
-; WIN64-O0-NEXT:    leaq -112(%rbp), %rcx
+; WIN64-O0-NEXT:    movb $1, 32(%rsp,%rcx)
+; WIN64-O0-NEXT:    leaq 240(%rsp), %rcx
 ; WIN64-O0-NEXT:    callq use
 ; WIN64-O0-NEXT:    nop
 ; WIN64-O0-NEXT:    .seh_startepilogue
-; WIN64-O0-NEXT:    addq $240, %rsp
-; WIN64-O0-NEXT:    popq %rbp
+; WIN64-O0-NEXT:    addq $232, %rsp
 ; WIN64-O0-NEXT:    .seh_endepilogue
 ; WIN64-O0-NEXT:    retq
 ; WIN64-O0-NEXT:    .seh_endproc
@@ -289,7 +241,7 @@ define void @realigned() {
 ; WIN64-NEXT:    .seh_endprologue
 ; WIN64-NEXT:    andq $-64, %rsp
 ; WIN64-NEXT:    movq $1, 64(%rsp)
-; WIN64-NEXT:    leaq -96(%rbp), %rcx
+; WIN64-NEXT:    leaq 16(%rbp), %rcx
 ; WIN64-NEXT:    callq use
 ; WIN64-NEXT:    nop
 ; WIN64-NEXT:    .seh_startepilogue
@@ -310,7 +262,7 @@ define void @realigned() {
 ; WIN64-O0-NEXT:    .seh_endprologue
 ; WIN64-O0-NEXT:    andq $-64, %rsp
 ; WIN64-O0-NEXT:    movq $1, 64(%rsp)
-; WIN64-O0-NEXT:    leaq -96(%rbp), %rcx
+; WIN64-O0-NEXT:    leaq 16(%rbp), %rcx
 ; WIN64-O0-NEXT:    callq use
 ; WIN64-O0-NEXT:    nop
 ; WIN64-O0-NEXT:    .seh_startepilogue
